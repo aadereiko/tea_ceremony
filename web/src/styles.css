@@ -699,23 +699,24 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: cap
   padding: 0;
   border: 0;
   border-radius: var(--radius);
-  overflow: hidden;
   background: var(--surface);
   box-shadow: var(--shadow);
   text-align: left;
   transition: box-shadow .15s ease;
 }
 @media (hover: hover) { .tea-card:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent); } }
+/* The art rounds its own top corners instead of the card clipping its overflow: clipping would also
+   cut off the score tooltip, which is wider than a narrow card. */
 .tea-card-art {
   position: relative;
   display: grid;
   place-items: center;
   height: 104px;
+  border-radius: var(--radius) var(--radius) 0 0;
   background: hsl(var(--hue, 145) 12% 91%);
   color: hsl(var(--hue, 145) 16% 32%);
 }
-/* The tooltip lives on the art, and .tea-card clips its overflow for the rounded corners;
-   show the tooltip inside the art instead of above it. */
+/* Above the art it would cover the room header and the card above, so it shows inside the art. */
 .tea-card-art.tip::after { bottom: auto; top: 8px; }
 .tea-card-num {
   position: absolute;
