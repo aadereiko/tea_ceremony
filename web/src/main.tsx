@@ -6,6 +6,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppHeader } from './components/AppHeader'
 import { SteamBackground } from './components/SteamBackground'
 import { AnalyticsPage } from './pages/AnalyticsPage'
+import { AnalyticsReportPage } from './pages/AnalyticsReportPage'
 import { CatalogPage } from './pages/CatalogPage'
 import { DocsPage } from './pages/DocsPage'
 import { HomePage } from './pages/HomePage'
@@ -44,6 +45,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/r/:slug" element={<RoomPage />} />
           <Route path="/r/:slug/notes" element={<NotesPage />} />
           <Route path="/r/:slug/analytics" element={<AnalyticsPage />} />
+          <Route path="/r/:slug/analytics/report" element={<AnalyticsReportPage />} />
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/docs" element={<DocsPage />} />
           <Route path="/docs/:page" element={<DocsPage />} />

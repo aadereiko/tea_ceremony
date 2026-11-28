@@ -460,7 +460,7 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: cap
 .note { font-style: italic; font-size: 13px; }
 
 .analytics { display: grid; gap: 28px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .stats > div { display: grid; justify-items: center; padding: 16px 8px; gap: 2px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
 .stats b { font-size: 30px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .stats .label { color: var(--muted); font-weight: 500; }
@@ -480,6 +480,17 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: cap
 .div-bar.neg { background: var(--neg); }
 .ingr-table td.wide, .ingr-table th.wide { width: 30%; vertical-align: middle; }
 .inline-select { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 560px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+.highlights { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.highlight { display: grid; gap: 6px; align-content: start; padding: 14px 16px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.highlight .label { color: var(--muted); font-weight: 500; }
+.highlight b { font-weight: 600; overflow-wrap: anywhere; }
+.with-icon.inline { gap: 4px; vertical-align: middle; }
+.hot-takes .avatar { width: 24px; height: 24px; }
+.color-dot { display: inline-block; width: 14px; height: 14px; border-radius: 999px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); }
+.group-table td.wide, .group-table th.wide { width: 30%; vertical-align: middle; }
 .agreement { list-style: none; margin: 0; padding: 4px 16px; display: grid; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
 .agreement li.stack-sm { display: grid; }
 .agreement li { align-items: center; }
@@ -495,7 +506,8 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: cap
   .panel { padding: 18px 16px; }
   .tea-row { padding: 10px 12px; gap: 12px; }
   .avatar { width: 40px; height: 40px; font-size: 15px; }
-  .tab { min-height: 42px; }
+  .tab { min-height: 42px; padding: 9px 12px; white-space: nowrap; }
+  .tabs { grid-auto-columns: minmax(max-content, 1fr); overflow-x: auto; scrollbar-width: none; }
   dialog.sheet { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
   dialog.sheet .sheet-head::before {
     content: '';
@@ -577,8 +589,22 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: cap
 @media (max-width: 560px) {
   .notes-sheet { padding: 28px 20px; }
 }
+.report-sheet { --neg: #b5523d; --accent-text: #1b1b1a; --accent-soft: #ececea; }
+.report-sheet .analytics { gap: 32px; }
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
+  /* Chrome splits grid layouts across pages badly (sections overlap or break away from their
+     heading), so on paper the report stacks plain blocks with margins instead. */
+  .report-sheet, .report-sheet .analytics, .report-sheet .stack-sm { display: block; }
+  .report-sheet .analytics > *, .report-sheet .notes-head, .report-sheet .stack-sm > * + * { margin-top: 12px; }
+  .report-sheet .analytics > * { margin-top: 28px; }
+  .report-sheet .notes-footnote { margin-top: 28px; }
+  /* A chart or a small list cut in half across two pages is hard to read; tables may still split. */
+  .report-sheet .keep-together, .report-sheet .highlight, .report-sheet .ranking li, .report-sheet tr { break-inside: avoid; }
+  .report-sheet h3 { break-after: avoid; }
+  .report-sheet .explain { text-decoration: none; border: 0; }
+  .report-sheet .table-wrap { overflow: visible; }
+  .report-sheet .plot svg { max-width: 100%; height: auto; }
   body { background: #fff; }
   .no-print { display: none !important; }
   .notes-page { padding: 0; max-width: none; }

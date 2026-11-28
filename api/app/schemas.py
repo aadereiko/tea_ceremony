@@ -283,6 +283,24 @@ class Agreement(BaseModel):
     mean_difference: float | None
 
 
+class GroupScore(BaseModel):
+    label: str
+    teas: int
+    # The plain average of each tea's own average, so a tea rated by many people doesn't count more.
+    average_overall: float | None
+    best_tea: str
+
+
+class HotTake(BaseModel):
+    participant: ParticipantOut
+    tasting_id: uuid.UUID
+    tea: str
+    icon: str
+    color: str | None
+    score: int
+    others_average: float
+
+
 class Analytics(BaseModel):
     anonymous: bool
     taster_count: int
@@ -296,6 +314,11 @@ class Analytics(BaseModel):
     agreement: list[Agreement]
     drivers: list[Driver]
     min_driver_teas: int
+    # How many revealed Overall scores were 0, 1, … 10.
+    overall_counts: list[int]
+    by_shop: list[GroupScore]
+    by_color: list[GroupScore]
+    hot_takes: list[HotTake]
 
 
 def _one_line(value: str) -> str:

@@ -116,7 +116,20 @@ export type Analytics = {
     relative_all: number | null
   }[]
   agreement: { a: Participant; b: Participant; shared_teas: number; mean_difference: number | null }[]
+  overall_counts: number[]
+  by_shop: GroupScore[]
+  by_color: GroupScore[]
+  hot_takes: {
+    participant: Participant
+    tasting_id: string
+    tea: string
+    icon: string
+    color: string | null
+    score: number
+    others_average: number
+  }[]
 }
+export type GroupScore = { label: string; teas: number; average_overall: number | null; best_tea: string }
 
 export class ApiError extends Error {
   readonly status: number

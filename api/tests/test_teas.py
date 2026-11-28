@@ -354,3 +354,30 @@ async def test_anonymous_room_only_shows_everyones_drivers(client):
     data = (await client.get(f"/api/rooms/{slug}/analytics", headers=auth(me))).json()
     assert len(data["drivers"]) == 1 and data["drivers"][0]["participant"] is None
     assert data["drivers"][0]["correlation"]["smell"] == 1.0
+
+
+async def test_analytics_groups_by_shop_and_colour_and_finds_hot_takes(client):
+    slug, me, other = await setup_two(client)
+    shop = (
+        await client.post(
+            "/api/shops",
+            json={"name": "Luciole", "country": "FR", "city": "Marseille"},
+            headers=auth(me),
+        )
+    ).json()
+    green = await add_new_tea(client, slug, me, "Sencha", color="gold", shop_ids=[shop["id"]])
+    black = await add_new_tea(client, slug, me, "Assam", color="copper", shop_ids=[shop["id"]])
+    herbal = await add_new_tea(client, slug, me, "Rooibos", color="ruby")
+    for token, scores in ((me, (9, 5, 2)), (other, (7, 5, 8))):
+        for tea, score in zip((green, black, herbal), scores, strict=True):
+            await rate(client, slug, token, tea["id"], score)
+
+    data = (await client.get(f"/api/rooms/{slug}/analytics", headers=auth(me))).json()
+    assert data["overall_counts"][5] == 2 and sum(data["overall_counts"]) == 6
+    assert data["by_shop"] == [
+        {"label": "Luciole", "teas": 2, "average_overall": 6.5, "best_tea": "Sencha"}
+    ]
+    assert [g["label"] for g in data["by_color"]] == ["gold", "copper", "ruby"]
+    takes = {t["participant"]["display_name"]: t for t in data["hot_takes"]}
+    assert takes["Sashka"]["tea"] == "Rooibos" and takes["Sashka"]["others_average"] == 8
+    assert takes["Michutek"]["tea"] == "Rooibos" and takes["Michutek"]["score"] == 8

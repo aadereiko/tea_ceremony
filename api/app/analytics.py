@@ -1,12 +1,23 @@
 from collections import defaultdict
 from itertools import combinations
 from statistics import mean, stdev
+from uuid import UUID
 
-from app.models import SCORE_FIELDS, Rating, Room, Tasting, is_hidden, scores_shown
+from app.models import (
+    SCORE_FIELDS,
+    Participant,
+    Rating,
+    Room,
+    Tasting,
+    is_hidden,
+    scores_shown,
+)
 from app.schemas import (
     Agreement,
     Analytics,
     Driver,
+    GroupScore,
+    HotTake,
     IngredientPreference,
     ParticipantOut,
     PersonSummary,
@@ -60,6 +71,56 @@ def _fair_score(scores: list[int], room_mean: float | None) -> float | None:
     if not scores or room_mean is None:
         return None
     return round((PRIOR_VOTES * room_mean + sum(scores)) / (PRIOR_VOTES + len(scores)), 2)
+
+
+def _groups(rows: list[tuple[str, TeaRank]]) -> list[GroupScore]:
+    grouped: dict[str, list[TeaRank]] = defaultdict(list)
+    for label, row in rows:
+        grouped[label].append(row)
+    groups = [
+        GroupScore(
+            label=label,
+            teas=len(teas),
+            average_overall=_avg([t.average_overall for t in teas]),
+            best_tea=teas[0].name,
+        )
+        for label, teas in grouped.items()
+    ]
+    groups.sort(key=lambda g: (g.average_overall is None, -(g.average_overall or 0), -g.teas))
+    return groups
+
+
+# A gap smaller than this is just normal taste, not a hot take worth pointing out.
+MIN_HOT_TAKE_GAP = 1
+
+
+def _hot_take(
+    person: Participant, teas: list[Tasting], rank_of: dict[UUID, TeaRank]
+) -> HotTake | None:
+    best: tuple[float, Tasting, int, float] | None = None
+    for t in teas:
+        mine = next((r.overall for r in t.ratings if r.participant_id == person.id), None)
+        others = [
+            r.overall for r in t.ratings if r.participant_id != person.id and r.overall is not None
+        ]
+        if mine is None or not others:
+            continue
+        gap = mine - mean(others)
+        if best is None or abs(gap) > abs(best[0]):
+            best = (gap, t, mine, mean(others))
+    if best is None or abs(best[0]) < MIN_HOT_TAKE_GAP:
+        return None
+    _, tasting, score, others_average = best
+    row = rank_of[tasting.id]
+    return HotTake(
+        participant=ParticipantOut.model_validate(person),
+        tasting_id=tasting.id,
+        tea=row.name,
+        icon=row.icon,
+        color=row.color,
+        score=score,
+        others_average=round(others_average, 2),
+    )
 
 
 def build_analytics(all_teas: list[Tasting], room: Room) -> Analytics:
@@ -159,9 +220,23 @@ def build_analytics(all_teas: list[Tasting], room: Room) -> Analytics:
         _driver(ParticipantOut.model_validate(p), by_person[str(p.id)]) for p in people
     ]
 
+    rank_of = {row.tasting_id: row for row in ranking}
+    # The ranking is already sorted, so the first tea of each group is its best one. Hidden teas are
+    # left out: their shop or colour would hint at which tea they are.
+    tea_of = {t.id: t for t in teas if not is_hidden(t, room)}
+    shown_rows = [(tea_of[row.tasting_id], row) for row in ranking if row.tasting_id in tea_of]
+    by_shop = _groups([(shop.name, row) for t, row in shown_rows for shop in t.tea.shops])
+    by_color = _groups([(t.tea.color, row) for t, row in shown_rows if t.tea.color])
+
+    hot_takes = [take for p in people if (take := _hot_take(p, teas, rank_of))]
+    overall_counts = [0] * 11
+    for r in ratings:
+        if r.overall is not None:
+            overall_counts[r.overall] += 1
+
     if room.anonymous:
         # Each of these is per person, which is exactly what an anonymous room promises to hide.
-        summaries, agreement, drivers = [], [], drivers[:1]
+        summaries, agreement, drivers, hot_takes = [], [], drivers[:1], []
         for row in ingredients:
             row.relative_by_person = {}
 
@@ -180,4 +255,8 @@ def build_analytics(all_teas: list[Tasting], room: Room) -> Analytics:
         agreement=agreement,
         drivers=drivers,
         min_driver_teas=MIN_DRIVER_TEAS,
+        overall_counts=overall_counts,
+        by_shop=by_shop,
+        by_color=by_color,
+        hot_takes=hot_takes,
     )
