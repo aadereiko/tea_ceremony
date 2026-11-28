@@ -2,19 +2,15 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 
+import { Highlights, Stats } from '../components/AnalyticsSections'
 import {
-  AgreementSection,
-  DriversSection,
-  GroupsSection,
-  Highlights,
-  HotTakesSection,
-  IngredientsSection,
-  RankingSection,
-  ScoreCountsSection,
-  Stats,
-  TasteMapSection,
-  TastersSection,
-} from '../components/AnalyticsSections'
+  ReportAgreement,
+  ReportCharts,
+  ReportGroups,
+  ReportIngredients,
+  ReportRanking,
+  ReportTasters,
+} from '../components/ReportSections'
 import { ItemIcon } from '../components/ItemIcon'
 import { Leaf } from '../components/Leaf'
 import { api } from '../lib/api'
@@ -106,21 +102,17 @@ export function AnalyticsReportPage() {
           <div className="analytics">
             <Stats data={data} />
             <Highlights data={data} />
-            <RankingSection data={data} />
-            <TasteMapSection data={data} />
-            <ScoreCountsSection data={data} />
-            <TastersSection data={data} slug={slug} pdfLinks={false} />
-            <DriversSection data={data} />
-            {!data.anonymous && <HotTakesSection data={data} />}
-            {!data.anonymous && <AgreementSection data={data} />}
-            <IngredientsSection data={data} minTeas={REPORT_MIN_TEAS} />
-            <GroupsSection data={data} />
+            <ReportRanking data={data} />
+            <ReportCharts data={data} />
+            <ReportTasters data={data} />
+            <ReportAgreement data={data} />
+            <ReportIngredients data={data} minTeas={REPORT_MIN_TEAS} />
+            <ReportGroups data={data} />
           </div>
         )}
 
         <p className="notes-footnote">
-          Only teas whose scores are revealed are counted. Numbers explained at{' '}
-          {window.location.host}/docs/analytics.
+          Only teas whose scores are revealed are counted. Every number is explained in the app under Docs → Analytics.
         </p>
       </article>
     </main>
