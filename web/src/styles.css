@@ -591,11 +591,46 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: cap
 }
 .report-sheet { --neg: #b5523d; --accent-text: #1b1b1a; --accent-soft: #ececea; }
 .report-sheet .analytics { gap: 32px; }
+.report-block { display: grid; gap: 10px; }
+.report-intro { margin: 0; max-width: 980px; }
+.report-columns { display: flex; gap: 28px; align-items: flex-start; }
+.report-columns > * { flex: 1 1 0; min-width: 0; display: grid; gap: 10px; }
+.report-columns > .matrix { flex: 0 0 auto; }
+.report-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.report-table th, .report-table td { padding: 5px 7px; text-align: center; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.report-table th { font-size: 11px; font-weight: 600; color: var(--muted); background: transparent; text-transform: none; }
+.report-table thead tr:last-child th { border-bottom: 1.5px solid var(--ink); }
+.report-table th.group { border-bottom: 1px solid var(--line); }
+.report-table .left { text-align: left; }
+.report-table .wide { width: 26%; }
+.report-table .strong { font-weight: 700; }
+.report-table .block { display: block; font-size: 10.5px; }
+.report-table .avatar { width: 24px; height: 24px; }
+.report-table tr.total td { border-top: 1.5px solid var(--ink); border-bottom: 0; }
+.report-table .fair { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; }
+.report-who { gap: 6px; white-space: nowrap; }
+.vertical { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; max-height: 110px; overflow: hidden; text-overflow: ellipsis; }
+.report-table.heat td, .report-table.matrix td { min-width: 30px; font-size: 11.5px; border-left: 2px solid var(--surface); }
+.report-table.heat th:not(.left), .report-table.matrix thead th { vertical-align: bottom; }
+.report-table.matrix { width: auto; }
+.report-table.matrix th.left { font-weight: 500; color: var(--ink); font-size: 12px; }
+.report-table.matrix td.self { background: var(--card); }
+.report-table.matrix td.weak { color: var(--muted); opacity: .45; }
+.pair-lists { display: grid; gap: 18px; }
+.pair-lists ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; }
+.pos-text { color: var(--pos); font-weight: 600; }
+.neg-text { color: var(--neg); font-weight: 600; }
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
   /* Chrome splits grid layouts across pages badly (sections overlap or break away from their
      heading), so on paper the report stacks plain blocks with margins instead. */
-  .report-sheet, .report-sheet .analytics, .report-sheet .stack-sm { display: block; }
+  .report-sheet, .report-sheet .analytics, .report-sheet .stack-sm, .report-sheet .report-block { display: block; }
+  .report-sheet .report-block > * + * { margin-top: 10px; }
+  .report-sheet .report-columns { display: flex; }
+  .report-sheet .report-columns > * + * { margin-top: 0; }
+  .report-sheet .highlights { grid-template-columns: repeat(5, 1fr); }
+  .report-sheet .highlight { padding: 10px 12px; }
+  .report-sheet thead { display: table-header-group; }
   .report-sheet .analytics > *, .report-sheet .notes-head, .report-sheet .stack-sm > * + * { margin-top: 12px; }
   .report-sheet .analytics > * { margin-top: 28px; }
   .report-sheet .notes-footnote { margin-top: 28px; }

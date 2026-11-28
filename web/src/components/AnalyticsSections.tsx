@@ -127,8 +127,10 @@ function highlights(data: Analytics): Highlight[] {
   const tasters = data.people.filter((p) => p.rated >= 2)
   const strict = maxBy(tasters, (p) => (p.average_overall == null ? null : -p.average_overall))
   const generous = maxBy(tasters, (p) => p.average_overall)
+  // Two people who shared only a couple of teas can match by luck, so prefer pairs with more in common.
+  const sharedNeeded = data.agreement.some((a) => a.shared_teas >= 3) ? 3 : 2
   const twins = maxBy(
-    data.agreement.filter((a) => a.shared_teas >= 2),
+    data.agreement.filter((a) => a.shared_teas >= sharedNeeded),
     (a) => (a.mean_difference == null ? null : -a.mean_difference),
   )
   const person = (p: Analytics['people'][number]['participant']) => (

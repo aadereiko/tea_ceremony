@@ -68,6 +68,10 @@ export function TasteMap({ ranking }: { ranking: Analytics['ranking'] }) {
   if (teas.length === 0)
     return <div className="notice small">The map needs teas that at least two people scored.</div>
 
+  // Zoomed in on where the teas are: a room that liked everything would otherwise have all its dots
+  // squeezed on top of each other in one corner of a 0–10 square.
+  const xMin = Math.max(0, Math.floor(Math.min(...teas.map((t) => t.fair_score!))) - 1)
+  const yMax = Math.min(10, Math.max(4, Math.max(...teas.map((t) => t.spread!)) + 1))
   const make = (width: number) =>
     Plot.plot({
       width,
@@ -75,12 +79,12 @@ export function TasteMap({ ranking }: { ranking: Analytics['ranking'] }) {
       marginLeft: 44,
       marginBottom: 40,
       style: { background: 'transparent', fontSize: '12px', overflow: 'visible' },
-      x: { domain: [0, 10], label: 'Fair score →', grid: true },
-      y: { domain: [0, 10], label: '↑ Points apart', grid: true },
+      x: { domain: [xMin, 10], label: 'Fair score →', grid: true },
+      y: { domain: [0, yMax], label: '↑ Points apart', grid: true },
       marks: [
-        Plot.text([{ x: 9.8, y: 0.4 }], { x: 'x', y: 'y', text: () => 'Everyone loves it', textAnchor: 'end', fill: MUTED }),
-        Plot.text([{ x: 0.2, y: 0.4 }], { x: 'x', y: 'y', text: () => 'Nobody likes it', textAnchor: 'start', fill: MUTED }),
-        Plot.text([{ x: 5, y: 9.6 }], { x: 'x', y: 'y', text: () => 'Splits the room', fill: MUTED }),
+        Plot.text([{ x: 10, y: yMax * 0.04 }], { x: 'x', y: 'y', text: () => 'Everyone loves it', textAnchor: 'end', dx: -4, fill: MUTED }),
+        Plot.text([{ x: xMin, y: yMax * 0.04 }], { x: 'x', y: 'y', text: () => 'Nobody likes it', textAnchor: 'start', dx: 4, fill: MUTED }),
+        Plot.text([{ x: (xMin + 10) / 2, y: yMax * 0.96 }], { x: 'x', y: 'y', text: () => 'Splits the room', fill: MUTED }),
         Plot.dot(teas, {
           x: 'fair_score',
           y: 'spread',
