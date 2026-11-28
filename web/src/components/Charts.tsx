@@ -1,5 +1,5 @@
 import * as Plot from '@observablehq/plot'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import type { Analytics } from '../lib/api'
 import { teaColor } from '../lib/icons'
@@ -7,8 +7,11 @@ import { teaColor } from '../lib/icons'
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ref.current) return
+    // Measure right away too: the observer can report late (or, in some print and headless
+    // renders, never), and a chart that waits for it stays blank on paper.
+    setWidth(Math.floor(ref.current.getBoundingClientRect().width))
     const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)))
     observer.observe(ref.current)
     return () => observer.disconnect()
@@ -57,7 +60,9 @@ const teaTip = (d: Tea) =>
   ].join('\n')
 
 export function TasteMap({ ranking }: { ranking: Analytics['ranking'] }) {
-  const teas = ranking.filter((r) => r.fair_score !== null && r.spread !== null)
+  const teas = ranking
+    .map((r, i) => ({ ...r, place: i + 1 }))
+    .filter((r) => r.fair_score !== null && r.spread !== null)
   const skipped = ranking.length - teas.length
 
   if (teas.length === 0)
@@ -79,12 +84,22 @@ export function TasteMap({ ranking }: { ranking: Analytics['ranking'] }) {
         Plot.dot(teas, {
           x: 'fair_score',
           y: 'spread',
-          r: 8,
+          r: 10,
           fill: (d: (typeof teas)[number]) => teaColor(d.color)?.hex ?? '#9a9a96',
           stroke: 'var(--card)',
           strokeWidth: 2,
           title: teaTip,
           tip: TIP,
+        }),
+        // The numbers match the ranking, so the map still makes sense on paper, where nothing can be hovered.
+        Plot.text(teas, {
+          x: 'fair_score',
+          y: 'spread',
+          text: 'place',
+          fontSize: 11,
+          fontWeight: 700,
+          fill: (d: (typeof teas)[number]) => (teaColor(d.color)?.dark ? '#ffffff' : '#1b1b1a'),
+          pointerEvents: 'none',
         }),
       ],
     })
@@ -187,5 +202,40 @@ export function Drivers({ drivers, minTeas }: { drivers: Analytics['drivers']; m
         </div>
       ))}
     </div>
+  )
+}
+
+export function ScoreCounts({ counts }: { counts: number[] }) {
+  const bars = counts.map((n, score) => ({ score, n }))
+  const most = bars.reduce((a, b) => (b.n > a.n ? b : a))
+  const make = (width: number) =>
+    Plot.plot({
+      width,
+      height: 200,
+      marginLeft: 36,
+      marginBottom: 36,
+      style: { background: 'transparent', fontSize: '12px' },
+      x: { label: 'Overall score →', domain: bars.map((b) => b.score), padding: 0.15 },
+      y: { label: '↑ Times given', grid: true, tickFormat: (d: number) => (Number.isInteger(d) ? d : '') },
+      marks: [
+        Plot.barY(bars, {
+          x: 'score',
+          y: 'n',
+          fill: 'var(--pos)',
+          title: (d: { score: number; n: number }) => `${d.score} was given ${d.n} ${d.n === 1 ? 'time' : 'times'}`,
+          tip: TIP,
+        }),
+        Plot.text(
+          bars.filter((b) => b.n > 0),
+          { x: 'score', y: 'n', text: 'n', dy: -8, fill: 'currentColor' },
+        ),
+        Plot.ruleY([0], { stroke: MUTED }),
+      ],
+    })
+  return (
+    <>
+      <PlotBox make={make} />
+      {most.n > 0 && <p className="muted small">The most common score is {most.score}.</p>}
+    </>
   )
 }

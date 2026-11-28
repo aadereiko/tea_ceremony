@@ -25,3 +25,12 @@ export function useIngredients(token: string | null) {
     enabled: token !== null,
   })
 }
+
+export function useAnalytics(slug: string, token: string | null) {
+  return useQuery({
+    queryKey: ['analytics', slug],
+    queryFn: () => api.analytics(slug, token!),
+    enabled: token !== null,
+    refetchInterval: 20_000,
+  })
+}

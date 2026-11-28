@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 
 import { AnalyticsView } from '../components/AnalyticsView'
-import { Heading } from '../components/KindIcon'
+import { Heading, KindIcon } from '../components/KindIcon'
 import { api } from '../lib/api'
 import { tokenFor } from '../lib/sessions'
 
@@ -20,7 +20,15 @@ export function AnalyticsPage() {
       <Link to={`/r/${slug}`} className="back-link">
         ‹ Back to {room.data?.room.name ?? 'the room'}
       </Link>
-      <Heading kind="chart">Analytics</Heading>
+      <div className="row-between">
+        <Heading kind="chart">Analytics</Heading>
+        {token && (
+          <Link to={`/r/${slug}/analytics/report?print=1`} className="ghost small with-icon">
+            <KindIcon kind="download" size={16} />
+            Save as PDF
+          </Link>
+        )}
+      </div>
       {token ? (
         <AnalyticsView slug={slug} token={token} />
       ) : (
